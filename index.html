@@ -34,11 +34,11 @@
       </div>
       <div>
         <h1 class="text-base font-extrabold leading-tight text-white">ثَابِت <span class="text-emerald-400 text-xs font-bold">Maidani</span></h1>
-        <p class="text-[11px] text-slate-400">توثيق الحضور الميداني بالـ GPS والصورة</p>
+        <p class="text-[11px] text-slate-400">الحضور الميداني، الإجازات، والمشاريع</p>
       </div>
     </div>
     <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-      نسخة تجريبية
+      تحديث v3
     </span>
   </header>
 
@@ -47,20 +47,32 @@
     <!-- Role Switcher -->
     <div class="glass p-1.5 rounded-2xl grid grid-cols-2 gap-1 text-xs font-bold">
       <button onclick="switchView('worker')" id="btnWorker" class="py-2.5 rounded-xl bg-emerald-500 text-slate-950 transition shadow">
-        👷 واجهة العامل (تسجيل)
+        👷 واجهة العامل
       </button>
       <button onclick="switchView('owner')" id="btnOwner" class="py-2.5 rounded-xl text-slate-300 hover:text-white transition">
-        📊 لوحة المالك (متابعة)
+        📊 لوحة المالك
       </button>
     </div>
 
-    <!-- WORKER VIEW -->
+    <!-- ==================== WORKER VIEW ==================== -->
     <section id="viewWorker" class="space-y-4">
-      <div class="glass rounded-2xl p-4 space-y-3.5">
+      
+      <!-- Worker Sub-Tabs -->
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+        <button onclick="switchWorkerTab('attendance')" id="wTabAtt" class="py-2 rounded-xl bg-slate-800 text-emerald-400 border border-emerald-500/40">
+          📍 تسجيل الحضور
+        </button>
+        <button onclick="switchWorkerTab('requests')" id="wTabReq" class="py-2 rounded-xl bg-slate-900/60 text-slate-400 border border-slate-800">
+          📝 إجازة / استئذان
+        </button>
+      </div>
+
+      <!-- 1. Attendance Tab -->
+      <div id="workerAttendanceBox" class="glass rounded-2xl p-4 space-y-3.5">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-extrabold text-white">تسجيل حضور / انصراف ميداني</h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">يُرسل مباشرة مع الموقع الجغرافي وصورة الإثبات</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">اختر المشروع المعتمد من الإدارة وسجل حضورك</p>
           </div>
           <span id="liveClock" class="text-xs font-bold text-emerald-400 tabular-nums bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">--:--</span>
         </div>
@@ -71,13 +83,8 @@
             <input id="workerName" type="text" placeholder="مثال: أحمد علي" value="أحمد علي" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
-            <label class="text-[11px] text-slate-400 block mb-1">المشروع / موقع العمل</label>
-            <select id="workerSite" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-              <option value="مشروع حي المروج - تبوك">مشروع حي المروج - تبوك</option>
-              <option value="صيانة مبنى المصيف">صيانة مبنى المصيف</option>
-              <option value="موقع تشطيب حي العليا">موقع تشطيب حي العليا</option>
-              <option value="ورشة الصناعية">ورشة الصناعية</option>
-            </select>
+            <label class="text-[11px] text-slate-400 block mb-1">المشروع / موقع العمل (مضاف من الإدارة)</label>
+            <select id="workerSite" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
           </div>
         </div>
 
@@ -117,33 +124,152 @@
         </div>
       </div>
 
-      <div id="toastMsg" class="hidden bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold p-3 rounded-xl text-center"></div>
+      <!-- 2. Leave & Permission Requests Tab -->
+      <div id="workerRequestsBox" class="hidden space-y-4">
+        <div class="glass rounded-2xl p-4 space-y-3.5">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">تقديم طلب إجازة أو استئذان</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">ارفق العذر الطبي أو المستندات إن وجدت</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">اسم الموظف / العامل</label>
+              <input id="reqName" type="text" placeholder="مثال: أحمد علي" value="أحمد علي" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">نوع الطلب</label>
+              <select id="reqCategory" onchange="toggleLeaveType()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="استئذان">استئذان (ساعات محددة)</option>
+                <option value="إجازة">إجازة (يوم أو أكثر)</option>
+              </select>
+            </div>
+
+            <div id="leaveTypeBox" class="hidden">
+              <label class="text-[11px] text-slate-400 block mb-1">نوع الإجازة</label>
+              <select id="leaveType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <option value="إجازة سنوية">إجازة سنوية</option>
+                <option value="إجازة مرضية">إجازة مرضية</option>
+                <option value="إجازة طارئة">إجازة طارئة</option>
+                <option value="إجازة بدون راتب">إجازة بدون راتب</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[11px] text-slate-400 block mb-1">التاريخ</label>
+                <input id="reqDate" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div id="reqDurationBox">
+                <label class="text-[11px] text-slate-400 block mb-1" id="reqDurationLabel">الوقت / المدة</label>
+                <input id="reqDuration" type="text" placeholder="مثال: ساعتين" value="ساعتين (10ص - 12م)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">السبب / ملاحظات</label>
+              <textarea id="reqReason" rows="2" placeholder="اكتب سبب الطلب باختصار..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+
+            <!-- Attachments -->
+            <label class="block border-2 border-dashed border-slate-700 hover:border-sky-500/60 rounded-2xl p-3.5 text-center cursor-pointer transition bg-slate-900/50">
+              <input id="reqFileInput" type="file" accept="image/*,.pdf" class="hidden" onchange="previewReqFile(event)" />
+              <div id="reqFilePlaceholder">
+                <div class="text-xl mb-1">📎</div>
+                <p class="text-xs font-bold text-slate-200">إرفاق صورة أو ملف (اختياري)</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">تقرير طبي، خطاب، أو إثبات</p>
+              </div>
+              <p id="reqFileName" class="hidden text-xs font-bold text-sky-400 mt-1"></p>
+              <img id="reqFilePreview" class="hidden mx-auto max-h-32 rounded-lg mt-2 object-cover" />
+            </label>
+          </div>
+
+          <button onclick="submitRequest()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm shadow-lg shadow-sky-500/20 active:scale-[0.98] transition">
+            📤 إرسال الطلب للإدارة
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-300 px-1">طلباتي السابقة</h3>
+          <div id="workerMyReqs" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div id="toastMsg" class="hidden fixed bottom-20 left-4 right-4 max-w-md mx-auto bg-emerald-500/95 text-slate-950 text-xs font-extrabold p-3 rounded-xl text-center shadow-xl z-50"></div>
     </section>
 
-    <!-- OWNER VIEW -->
+    <!-- ==================== OWNER VIEW ==================== -->
     <section id="viewOwner" class="hidden space-y-4">
-      <!-- Stats -->
-      <div class="grid grid-cols-3 gap-2.5 text-center">
-        <div class="glass rounded-2xl p-3">
-          <p class="text-[10px] text-slate-400">إجمالي السجلات</p>
-          <p id="statTotal" class="text-lg font-black text-white tabular-nums mt-0.5">0</p>
+      
+      <!-- Owner Sub-Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
+        <button onclick="switchOwnerTab('logs')" id="oTabLogs" class="py-2 rounded-xl bg-slate-800 text-emerald-400 border border-emerald-500/40">
+          📍 الحضور
+        </button>
+        <button onclick="switchOwnerTab('requests')" id="oTabReqs" class="py-2 rounded-xl bg-slate-900/60 text-slate-400 border border-slate-800">
+          📝 الطلبات (<span id="pendingCount">0</span>)
+        </button>
+        <button onclick="switchOwnerTab('projects')" id="oTabProjects" class="py-2 rounded-xl bg-slate-900/60 text-slate-400 border border-slate-800">
+          🏗️ المشاريع
+        </button>
+      </div>
+
+      <!-- 1. Attendance Logs Tab -->
+      <div id="ownerLogsBox" class="space-y-4">
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="glass rounded-2xl p-3">
+            <p class="text-[10px] text-slate-400">إجمالي السجلات</p>
+            <p id="statTotal" class="text-lg font-black text-white tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="glass rounded-2xl p-3 border-emerald-500/30">
+            <p class="text-[10px] text-slate-400">حاضر الآن</p>
+            <p id="statIn" class="text-lg font-black text-emerald-400 tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="glass rounded-2xl p-3 border-rose-500/30">
+            <p class="text-[10px] text-slate-400">منصرف</p>
+            <p id="statOut" class="text-lg font-black text-rose-400 tabular-nums mt-0.5">0</p>
+          </div>
         </div>
-        <div class="glass rounded-2xl p-3 border-emerald-500/30">
-          <p class="text-[10px] text-slate-400">حاضر الآن</p>
-          <p id="statIn" class="text-lg font-black text-emerald-400 tabular-nums mt-0.5">0</p>
+
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">سجل الحضور المباشر</h2>
+          <button onclick="clearLogs()" class="text-[11px] text-slate-400 hover:text-rose-400">مسح السجل</button>
         </div>
-        <div class="glass rounded-2xl p-3 border-rose-500/30">
-          <p class="text-[10px] text-slate-400">منصرف</p>
-          <p id="statOut" class="text-lg font-black text-rose-400 tabular-nums mt-0.5">0</p>
+
+        <div id="logsContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- 2. Owner Requests Management Tab -->
+      <div id="ownerReqsBox" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">طلبات الإجازة والاستئذان</h2>
+          <button onclick="clearRequests()" class="text-[11px] text-slate-400 hover:text-rose-400">مسح الكل</button>
+        </div>
+        <div id="ownerReqsContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- 3. Owner Projects Management Tab -->
+      <div id="ownerProjectsBox" class="hidden space-y-4">
+        <div class="glass rounded-2xl p-4 space-y-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">إضافة مشروع / موقع عمل جديد</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">المشاريع المضافة هنا تظهر تلقائياً للعمال عند تسجيل الحضور</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="newProjectName" type="text" placeholder="مثال: مشروع فيلا حي الورود - تبوك" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            <button onclick="addProject()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-4 rounded-xl text-xs transition shrink-0">
+              + إضافة
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-300 px-1">المشاريع المعتمدة (<span id="projectsCount">0</span>)</h3>
+          <div id="projectsList" class="space-y-2"></div>
         </div>
       </div>
 
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-extrabold text-white">سجل الحضور المباشر</h2>
-        <button onclick="clearLogs()" class="text-[11px] text-slate-400 hover:text-rose-400">مسح السجل</button>
-      </div>
-
-      <div id="logsContainer" class="space-y-3"></div>
     </section>
 
   </main>
@@ -151,36 +277,98 @@
   <script>
     let currentCoords = null;
     let currentPhotoData = null;
+    let currentReqFile = null;
+    let currentReqFileName = null;
+
+    const defaultProjects = [
+      'مشروع حي المروج - تبوك',
+      'صيانة مبنى المصيف',
+      'موقع تشطيب حي العليا',
+      'ورشة الصناعية'
+    ];
 
     const defaultLogs = [
+      { id: 1, name: 'محمد سالم', site: 'مشروع حي المروج - تبوك', type: 'حضور', time: '07:45 ص', coords: '28.3835, 36.5662', photo: null },
+      { id: 2, name: 'خالد فهد', site: 'صيانة مبنى المصيف', type: 'حضور', time: '08:10 ص', coords: '28.4121, 36.5489', photo: null }
+    ];
+
+    const defaultReqs = [
       {
-        id: 1,
-        name: 'محمد سالم',
-        site: 'مشروع حي المروج - تبوك',
-        type: 'حضور',
-        time: '07:45 ص',
-        coords: '28.3835, 36.5662',
-        photo: null
-      },
-      {
-        id: 2,
+        id: 101,
         name: 'خالد فهد',
-        site: 'صيانة مبنى المصيف',
-        type: 'حضور',
-        time: '08:10 ص',
-        coords: '28.4121, 36.5489',
-        photo: null
+        category: 'استئذان',
+        leaveType: '',
+        date: new Date().toISOString().split('T')[0],
+        duration: 'ساعتين (11ص - 1م)',
+        reason: 'موعد مستشفى خاص',
+        status: 'قيد المراجعة',
+        file: null,
+        fileName: null
       }
     ];
 
+    let projects = JSON.parse(localStorage.getItem('thabit_projects') || JSON.stringify(defaultProjects));
     let logs = JSON.parse(localStorage.getItem('thabit_logs') || JSON.stringify(defaultLogs));
+    let requests = JSON.parse(localStorage.getItem('thabit_requests') || JSON.stringify(defaultReqs));
+
+    document.getElementById('reqDate').value = new Date().toISOString().split('T')[0];
 
     function updateClock() {
-      const now = new Date();
-      document.getElementById('liveClock').textContent = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('liveClock').textContent = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
     }
     setInterval(updateClock, 1000);
     updateClock();
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function renderProjects() {
+      // Update worker dropdown
+      const select = document.getElementById('workerSite');
+      if (!projects.length) {
+        select.innerHTML = '<option value="">لا توجد مشاريع مضافة من الإدارة بعد</option>';
+      } else {
+        select.innerHTML = projects.map(p => `<option value="${p}">${p}</option>`).join('');
+      }
+
+      // Update owner projects list
+      document.getElementById('projectsCount').textContent = projects.length;
+      const list = document.getElementById('projectsList');
+      if (!projects.length) {
+        list.innerHTML = '<div class="glass rounded-2xl p-4 text-center text-xs text-slate-400">لا توجد مشاريع. أضف مشروعك الأول من الأعلى.</div>';
+        return;
+      }
+      list.innerHTML = projects.map((p, idx) => `
+        <div class="glass rounded-xl px-3.5 py-3 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-white">🏗️ ${p}</span>
+          <button onclick="deleteProject(${idx})" class="text-[11px] font-bold text-rose-400 hover:text-rose-300 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1 rounded-lg">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function addProject() {
+      const input = document.getElementById('newProjectName');
+      const name = input.value.trim();
+      if (!name) return;
+      if (projects.includes(name)) {
+        input.value = '';
+        return;
+      }
+      projects.unshift(name);
+      localStorage.setItem('thabit_projects', JSON.stringify(projects));
+      input.value = '';
+      renderProjects();
+    }
+
+    function deleteProject(idx) {
+      projects.splice(idx, 1);
+      localStorage.setItem('thabit_projects', JSON.stringify(projects));
+      renderProjects();
+    }
 
     function switchView(view) {
       const isWorker = view === 'worker';
@@ -192,7 +380,45 @@
       document.getElementById('btnOwner').className = !isWorker
         ? 'py-2.5 rounded-xl bg-emerald-500 text-slate-950 transition shadow'
         : 'py-2.5 rounded-xl text-slate-300 hover:text-white transition';
-      if (!isWorker) renderLogs();
+      renderProjects();
+      renderLogs();
+      renderRequests();
+    }
+
+    function switchWorkerTab(tab) {
+      const isAtt = tab === 'attendance';
+      document.getElementById('workerAttendanceBox').classList.toggle('hidden', !isAtt);
+      document.getElementById('workerRequestsBox').classList.toggle('hidden', isAtt);
+      document.getElementById('wTabAtt').className = isAtt
+        ? 'py-2 rounded-xl bg-slate-800 text-emerald-400 border border-emerald-500/40'
+        : 'py-2 rounded-xl bg-slate-900/60 text-slate-400 border border-slate-800';
+      document.getElementById('wTabReq').className = !isAtt
+        ? 'py-2 rounded-xl bg-slate-800 text-sky-400 border border-sky-500/40'
+        : 'py-2 rounded-xl bg-slate-900/60 text-slate-400 border border-slate-800';
+      if (!isAtt) renderRequests();
+    }
+
+    function switchOwnerTab(tab) {
+      document.getElementById('ownerLogsBox').classList.toggle('hidden', tab !== 'logs');
+      document.getElementById('ownerReqsBox').classList.toggle('hidden', tab !== 'requests');
+      document.getElementById('ownerProjectsBox').classList.toggle('hidden', tab !== 'projects');
+
+      const active = 'py-2 rounded-xl bg-slate-800 text-emerald-400 border border-emerald-500/40';
+      const inactive = 'py-2 rounded-xl bg-slate-900/60 text-slate-400 border border-slate-800';
+      document.getElementById('oTabLogs').className = tab === 'logs' ? active : inactive;
+      document.getElementById('oTabReqs').className = tab === 'requests' ? 'py-2 rounded-xl bg-slate-800 text-sky-400 border border-sky-500/40' : inactive;
+      document.getElementById('oTabProjects').className = tab === 'projects' ? active : inactive;
+
+      if (tab === 'requests') renderRequests();
+      if (tab === 'projects') renderProjects();
+    }
+
+    function toggleLeaveType() {
+      const cat = document.getElementById('reqCategory').value;
+      const isLeave = cat === 'إجازة';
+      document.getElementById('leaveTypeBox').classList.toggle('hidden', !isLeave);
+      document.getElementById('reqDurationLabel').textContent = isLeave ? 'عدد الأيام' : 'الوقت / المدة';
+      document.getElementById('reqDuration').value = isLeave ? '3 أيام' : 'ساعتين (10ص - 12م)';
     }
 
     function getLocation() {
@@ -229,11 +455,24 @@
       reader.readAsDataURL(file);
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toastMsg');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 3000);
+    function previewReqFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentReqFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        currentReqFile = ev.target.result;
+        document.getElementById('reqFilePlaceholder').classList.add('hidden');
+        const nameEl = document.getElementById('reqFileName');
+        nameEl.textContent = `تم إرفاق: ${file.name}`;
+        nameEl.classList.remove('hidden');
+        if (file.type.startsWith('image/')) {
+          const prev = document.getElementById('reqFilePreview');
+          prev.src = currentReqFile;
+          prev.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
     }
 
     function submitLog(type) {
@@ -243,7 +482,11 @@
         showToast('⚠️ الرجاء إدخال اسم العامل أولاً');
         return;
       }
-      const entry = {
+      if (!site) {
+        showToast('⚠️ يجب أن يضيف صاحب العمل مشروعاً أولاً');
+        return;
+      }
+      logs.unshift({
         id: Date.now(),
         name,
         site,
@@ -251,15 +494,67 @@
         time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
         coords: currentCoords || '28.3835, 36.5662',
         photo: currentPhotoData
-      };
-      logs.unshift(entry);
+      });
       localStorage.setItem('thabit_logs', JSON.stringify(logs));
-      showToast(`تم تسجيل ${type} لـ ${name} بنجاح!`);
+      showToast(`✅ تم تسجيل ${type} لـ ${name} بنجاح!`);
       currentPhotoData = null;
       document.getElementById('photoPreview').classList.add('hidden');
       document.getElementById('photoPlaceholder').classList.remove('hidden');
       document.getElementById('photoInput').value = '';
       renderLogs();
+    }
+
+    function submitRequest() {
+      const name = (document.getElementById('reqName').value || '').trim();
+      const category = document.getElementById('reqCategory').value;
+      const leaveType = category === 'إجازة' ? document.getElementById('leaveType').value : '';
+      const date = document.getElementById('reqDate').value;
+      const duration = (document.getElementById('reqDuration').value || '').trim();
+      const reason = (document.getElementById('reqReason').value || '').trim();
+
+      if (!name || !date) {
+        showToast('⚠️ الرجاء إدخال الاسم والتاريخ');
+        return;
+      }
+
+      requests.unshift({
+        id: Date.now(),
+        name,
+        category,
+        leaveType,
+        date,
+        duration,
+        reason: reason || 'بدون ملاحظات',
+        status: 'قيد المراجعة',
+        file: currentReqFile,
+        fileName: currentReqFileName
+      });
+      localStorage.setItem('thabit_requests', JSON.stringify(requests));
+      showToast(`📤 تم إرسال طلب ${category} بنجاح!`);
+
+      document.getElementById('reqReason').value = '';
+      currentReqFile = null;
+      currentReqFileName = null;
+      document.getElementById('reqFilePlaceholder').classList.remove('hidden');
+      document.getElementById('reqFileName').classList.add('hidden');
+      document.getElementById('reqFilePreview').classList.add('hidden');
+      document.getElementById('reqFileInput').value = '';
+      renderRequests();
+    }
+
+    function updateReqStatus(id, status) {
+      const r = requests.find(x => x.id === id);
+      if (r) {
+        r.status = status;
+        localStorage.setItem('thabit_requests', JSON.stringify(requests));
+        renderRequests();
+      }
+    }
+
+    function statusBadge(status) {
+      if (status === 'موافق عليه') return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+      if (status === 'مرفوض') return 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+      return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
     }
 
     function renderLogs() {
@@ -272,30 +567,68 @@
         container.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">لا توجد سجلات حضور بعد.</div>';
         return;
       }
-      container.innerHTML = logs.map(l => {
-        const isIn = l.type === 'حضور';
-        return `
-          <div class="glass rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="text-sm font-extrabold text-white">${l.name}</h3>
-                <p class="text-[11px] text-slate-400">${l.site}</p>
-              </div>
-              <div class="text-left">
-                <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isIn ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
-                  ${l.type}
-                </span>
-                <p class="text-[10px] text-slate-400 tabular-nums mt-1">${l.time}</p>
-              </div>
+      container.innerHTML = logs.map(l => `
+        <div class="glass rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">${l.name}</h3>
+              <p class="text-[11px] text-slate-400">${l.site}</p>
             </div>
-            <div class="flex items-center justify-between text-[11px] bg-slate-900/70 rounded-xl px-3 py-2 border border-slate-800/80">
-              <span class="text-slate-300 tabular-nums">📍 ${l.coords}</span>
-              <a href="https://maps.google.com/?q=${l.coords}" target="_blank" class="text-emerald-400 font-bold hover:underline">فتح بالخريطة ↗</a>
+            <div class="text-left">
+              <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${l.type === 'حضور' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">${l.type}</span>
+              <p class="text-[10px] text-slate-400 tabular-nums mt-1">${l.time}</p>
             </div>
-            ${l.photo ? `<img src="${l.photo}" class="w-full max-h-40 object-cover rounded-xl border border-slate-700" />` : ''}
           </div>
-        `;
-      }).join('');
+          <div class="flex items-center justify-between text-[11px] bg-slate-900/70 rounded-xl px-3 py-2 border border-slate-800/80">
+            <span class="text-slate-300 tabular-nums">📍 ${l.coords}</span>
+            <a href="https://maps.google.com/?q=${l.coords}" target="_blank" class="text-emerald-400 font-bold hover:underline">فتح بالخريطة ↗</a>
+          </div>
+          ${l.photo ? `<img src="${l.photo}" class="w-full max-h-40 object-cover rounded-xl border border-slate-700" />` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderRequests() {
+      const pending = requests.filter(r => r.status === 'قيد المراجعة').length;
+      document.getElementById('pendingCount').textContent = pending;
+
+      const ownerBox = document.getElementById('ownerReqsContainer');
+      const workerBox = document.getElementById('workerMyReqs');
+
+      if (!requests.length) {
+        ownerBox.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-xs text-slate-400">لا توجد طلبات حالياً.</div>';
+        workerBox.innerHTML = '<div class="glass rounded-2xl p-4 text-center text-[11px] text-slate-400">لم تقم بتقديم أي طلبات بعد.</div>';
+        return;
+      }
+
+      const cardHTML = (r, isOwner) => `
+        <div class="glass rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">${r.name}</h3>
+              <p class="text-[11px] text-sky-400 font-bold">${r.category}${r.leaveType ? ' — ' + r.leaveType : ''}</p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${statusBadge(r.status)}">${r.status}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-900/70 rounded-xl p-2.5 border border-slate-800/80">
+            <div><span class="text-slate-400">التاريخ:</span> <span class="text-white tabular-nums">${r.date}</span></div>
+            <div><span class="text-slate-400">المدة:</span> <span class="text-white">${r.duration || '-'}</span></div>
+          </div>
+          <p class="text-[11px] text-slate-300">السبب: ${r.reason}</p>
+          ${r.file ? (r.file.startsWith('data:image')
+            ? `<img src="${r.file}" class="w-full max-h-36 object-cover rounded-xl border border-slate-700" />`
+            : `<a href="${r.file}" download="${r.fileName || 'attachment'}" class="inline-block text-[11px] text-sky-400 underline">📎 تحميل المرفق (${r.fileName || 'ملف'})</a>`) : ''}
+          ${isOwner && r.status === 'قيد المراجعة' ? `
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="updateReqStatus(${r.id}, 'موافق عليه')" class="bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 text-emerald-400 border border-emerald-500/30 font-bold py-2 rounded-xl text-xs transition">✅ موافقة</button>
+              <button onclick="updateReqStatus(${r.id}, 'مرفوض')" class="bg-rose-500/20 hover:bg-rose-500 hover:text-white text-rose-400 border border-rose-500/30 font-bold py-2 rounded-xl text-xs transition">❌ رفض</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      ownerBox.innerHTML = requests.map(r => cardHTML(r, true)).join('');
+      workerBox.innerHTML = requests.map(r => cardHTML(r, false)).join('');
     }
 
     function clearLogs() {
@@ -304,7 +637,15 @@
       renderLogs();
     }
 
+    function clearRequests() {
+      requests = [];
+      localStorage.setItem('thabit_requests', JSON.stringify(requests));
+      renderRequests();
+    }
+
+    renderProjects();
     renderLogs();
+    renderRequests();
   </script>
 </body>
 </html>
